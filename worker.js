@@ -151,6 +151,8 @@ export default {
 
     const origin = request.headers.get("Origin");
     const allowedOrigins = new Set(["https://kerala-marketplace.pages.dev", ...String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean)]);
+    // Allow Cloudflare Pages branch-preview deployments for this project as well as the production site.
+    const isAllowedOrigin = Boolean(origin && (allowedOrigins.has(origin) || /^https:\/\/[a-z0-9-]+\.kerala-marketplace\.pages\.dev$/i.test(origin)));
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
 
     const headers = {
@@ -159,7 +161,7 @@ export default {
       "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin",
-      ...(origin && allowedOrigins.has(origin)
+      ...(isAllowedOrigin
         ? { "Access-Control-Allow-Origin": origin }
         : {})
     };
